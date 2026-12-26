@@ -10,9 +10,6 @@ local current = "gear"
 -- page = { build = function(frame), draw = function(build), bar = true when the filters show above it }
 function ns.AddPage(key, label, page) page.label = label; pages[key] = page; order[#order + 1] = key end
 
-local function Set(key) return function(v) ns.P()[key] = v; ns.Changed() end end
-local function Get(key) return function() return ns.P()[key] end end
-
 local function Build()
     frame = CreateFrame("Frame", "FreeBiSWindow", UIParent)
     ns.window = frame
@@ -80,9 +77,7 @@ local function Build()
 
     bar = CreateFrame("Frame", nil, frame)
     bar:SetPoint("TOPLEFT", 1, -HEAD - 1); bar:SetPoint("TOPRIGHT", -1, -HEAD - 1); bar:SetHeight(BAR); ns.Rule(bar, "BOTTOM")
-    bar.phase = ns.Segments(bar, { { "pre", "Pre-raid" }, { "raid", "With raids" }, { "list", "My list" } }, ns.Shown, ns.Show); bar.phase:SetPoint("LEFT", 9, 0)
-    bar.scope = ns.Segments(bar, { { "top", "Top 3" }, { "all", "All" } }, Get("scope"), Set("scope")); bar.scope:SetPoint("LEFT", bar.phase, "RIGHT", 8, 0)
-    bar.sort = ns.Segments(bar, { { "count", "Count" }, { "gain", "EP" } }, Get("sort"), Set("sort")); bar.sort:SetPoint("LEFT", bar.scope, "RIGHT", 8, 0)
+    bar.aim = ns.Segments(bar, ns.AIMS, ns.Shown, ns.Show); bar.aim:SetPoint("LEFT", 9, 0)
     for i, k in ipairs(ns.KINDS) do
         local b = CreateFrame("Button", nil, bar)
         b:SetSize(24, 24); b:SetPoint("RIGHT", -8 - (#ns.KINDS - i) * 26, 0)
@@ -91,7 +86,13 @@ local function Build()
         ns.Says(b, function() return k[2] .. (ns.P().src[k[1]] and "" or " (hidden)") end)
         kinds[k[1]] = b
     end
-    bar.guest = ns.Text(bar, 12, C.muted); bar.guest:SetPoint("LEFT", bar.phase, "RIGHT", 12, 0)
+    -- raids are one more place items come from, left out of the top 3 until asked for
+    local raid = CreateFrame("Button", nil, bar)
+    raid:SetSize(24, 24)
+    raid.tex = raid:CreateTexture(nil, "ARTWORK"); raid.tex:SetTexture(ns.MEDIA .. "k_r"); raid.tex:SetSize(14, 14); raid.tex:SetPoint("CENTER")
+    raid:SetScript("OnClick", function() local P = ns.P(); P.phase = P.phase == "raid" and "pre" or "raid"; ns.Changed() end)
+    ns.Says(raid, function() return "Raids" .. (ns.P().phase == "raid" and "" or " (hidden)") end)
+    bar.raid = raid
     bar.back = ns.Button(bar, "Back to my class", 116, 24, false, function() ns.LookAt(nil) end); bar.back:SetPoint("RIGHT", -8, 0)
     local empty = ns.Text(frame, 14, C.dim, "CENTER"); empty:SetPoint("CENTER"); empty:SetWordWrap(true); empty:SetWidth(W - 80)
     frame.empty = empty
@@ -137,12 +138,13 @@ function ns.DrawWindow()
         return
     end
     DrawSpecs(b)
-    bar.phase:Refresh(); bar.scope:Refresh(); bar.sort:Refresh()
-    local own = not ns.guest and ns.Shown() == "list"    -- the player's own list: whole, whatever the filters
-    bar.scope:SetShown(current == "dungeons" and not own); bar.sort:SetShown(current == "dungeons")
-    bar.guest:SetShown(ns.guest ~= nil); bar.back:SetShown(ns.guest ~= nil)
-    if ns.guest then bar.guest:SetText(ns.ClassName(b.class) .. ", " .. b.name .. (b.trust == "low" and ", rough weights" or "")) end
-    for k, i in pairs(kinds) do i:SetShown(ns.guest == nil and not own); i.tex:SetVertexColor(unpack(ns.P().src[k] and C.ink or C.low)) end
+    bar.aim:Refresh()
+    local top = ns.Shown() == "top"                      -- a set or a list is shown whole, whatever the filters
+    bar.back:SetShown(ns.guest ~= nil)
+    bar.raid:SetShown(top); bar.raid.tex:SetVertexColor(unpack(ns.P().phase == "raid" and C.ink or C.low))
+    bar.raid:ClearAllPoints()
+    if ns.guest then bar.raid:SetPoint("RIGHT", bar.back, "LEFT", -6, 0) else bar.raid:SetPoint("RIGHT", -8 - #ns.KINDS * 26, 0) end
+    for k, i in pairs(kinds) do i:SetShown(ns.guest == nil and top); i.tex:SetVertexColor(unpack(ns.P().src[k] and C.ink or C.low)) end
     if not page.frame then
         page.frame = CreateFrame("Frame", nil, frame)
         page.frame:SetPoint("TOPLEFT", 1, -HEAD - 1 - (page.bar and BAR or 0)); page.frame:SetPoint("BOTTOMRIGHT", -1, 1)
@@ -161,6 +163,7 @@ function ns.Open(key)
 end
 -- looks at the first build of another class, or back at the player's own
 function ns.LookAt(class, key)
+    if not ns.guest then local aim = ns.Char().aim; ns.guestAim = aim == "list" and "top" or aim end
     ns.guest = class and class ~= ns.Class() and (key and ns.BUILD[key] or ns.BuildsOf(class)[1]) or nil
     ns.DrawWindow()
 end

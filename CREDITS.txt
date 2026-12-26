@@ -1,6 +1,6 @@
 FreeBiS - credits
 
-Items, stats, sources, talents, base weights and simulator
+Items, stats, sources, talents, base weights, sets of gear, measured effects and simulator
   WoWSims Forever, https://github.com/wowsims/forever (MIT, see LICENSE-WoWSims.txt)
   Simulator: https://www.wowsims.com/forever/
 

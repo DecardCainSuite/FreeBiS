@@ -1,5 +1,5 @@
 -- FreeBiS - the Gear page: every slot with what is worn and the top 3, and beside it the items of one slot, best first.
--- With "My list": the items of the set made on WoWSims, or the place to paste it.
+-- With a set of WoWSims, or the list the player made there: its items, their enchants and their rank by EP.
 
 local ADDON, ns = ...
 local C = ns.C
@@ -58,20 +58,21 @@ local function Row(parent)
     r.sub = ns.Text(r, 11, C.muted); r.sub:SetPoint("LEFT", r.kind, "RIGHT", 4, 0); r.sub:SetWidth(161)
     return r
 end
--- an item of the player's own list: no rank to give, so its line is wider
+-- an item of a set or of the player's own list: its rank by EP is only told, and its enchant takes a third line
 local function GoalRow(parent)
     local r = Row(parent)
     for _, b in ipairs(r.ranks) do b:Hide() end
-    r.place:Hide()
+    r.place:ClearAllPoints(); r.place:SetPoint("RIGHT", r.own, "LEFT", -2, 0); r.place:SetWidth(34)
     r.back = ns.Fill(r, C.control, 0.7); r.back:SetAllPoints()
-    r.gain:ClearAllPoints(); r.gain:SetPoint("RIGHT", r.own, "LEFT", -6, 0)
-    r.name:SetWidth(238); r.sub:SetWidth(225)
+    r.gain:ClearAllPoints(); r.gain:SetPoint("RIGHT", r.place, "LEFT", -4, 0)
+    r.name:SetWidth(200); r.sub:SetWidth(187)
+    r.enchant = ns.Text(r, 11, C.up); r.enchant:SetPoint("TOPLEFT", r.kind, "BOTTOMLEFT", 0, -4); r.enchant:SetWidth(200)
     return r
 end
 local function Section(parent)
     local r = CreateFrame("Frame", nil, parent)
     ns.Fill(r, C.panel):SetAllPoints()
-    r.text = ns.Text(r, 11, C.muted); r.text:SetPoint("LEFT", 10, 0)
+    r.text = ns.Text(r, 11, C.muted); r.text:SetPoint("LEFT", 10, 0); r.text:SetWidth(360); r.text:SetWordWrap(true)
     return r
 end
 
@@ -103,7 +104,7 @@ local function Paste(p)
     ns.Step(paste, 2, -120)
     local e = PasteBox(paste, 316, function(text)
         local b, what = ns.ImportGear(text)
-        said, good = what, b and b.key
+        said, good, jump = what, b and b.key, false
         ns.DrawWindow()
     end)
     e:SetPoint("TOPLEFT", 42, -117); paste.box = e
@@ -112,7 +113,7 @@ local function Paste(p)
     paste.back = ns.Button(paste, "Back to the list", 116, 24, false, function() ns.goalOpen, said = nil, nil; ns.Changed() end); paste.back:SetPoint("TOPLEFT", 42, -196)
     paste.undo = ns.Button(paste, "Undo", 70, 24, false, function() said = nil; ns.UndoGoal(ns.View()) end); paste.undo:SetPoint("TOPLEFT", 42, -196)
     local note = ns.Text(paste, 11, C.muted); note:SetPoint("BOTTOMLEFT", 14, 12); note:SetWordWrap(true); note:SetWidth(350)
-    note:SetText("One list for each spec. Your own top 3 and your EP weights stay as they are: Pre-raid and With raids bring them back.")
+    note:SetText("One list for each spec. Your own top 3 and your EP weights stay as they are: the other three buttons bring them back.")
 end
 
 local function Build(f)
@@ -128,10 +129,21 @@ local function Build(f)
     head.drop = ns.Flat(h, "Remove", 12, function() said = nil; ns.DropGoal(ns.View()) end); head.drop:SetSize(54, 24); head.drop:SetPoint("RIGHT", -4, 0)
     head.import = ns.Flat(h, "Import", 12, function() said = nil; ns.goalOpen = true; ns.Changed() end); head.import:SetSize(48, 24); head.import:SetPoint("RIGHT", head.drop, "LEFT", 0, 0)
     head.undo = ns.Flat(h, "Undo", 12, function() said = nil; ns.UndoGoal(ns.View()) end); head.undo:SetSize(42, 24); head.undo:SetPoint("RIGHT", head.import, "LEFT", 0, 0)
+    head.key = ns.Text(h, 11, C.muted, "RIGHT"); head.key:SetPoint("RIGHT", -10, 0); head.key:SetText("# rank by EP")
     head.panel = h
     Paste(p)
 end
 
+local function Line(h, text, color) local r = list:Row("section", h, Section); r.text:SetText(text); ns.Paint(r.text, color) end
+-- a target on the picture of an item that the site puts in its set for this build
+local function Tag(r, b, it)
+    if not r.tag then
+        r.tag = r.icon:CreateTexture(nil, "OVERLAY", nil, 6); r.tag:SetTexture(ns.MEDIA .. "goal"); r.tag:SetSize(12, 12); r.tag:SetPoint("TOPLEFT", -3, 3)
+    end
+    local set, aimed = ns.Preset(b, ns.P().phase == "raid" and "bis" or "pre"), false
+    for _, x in ipairs(set and ns.GoalItems(b, slot, set) or {}) do aimed = aimed or x.id == it.id end
+    r.tag:SetShown(aimed)
+end
 -- another class: the ranks by the base weights, and what each item loses to the first
 local function DrawGuest(b)
     local board = ns.Board(b, ns.P().phase == "raid")
@@ -142,16 +154,16 @@ local function DrawGuest(b)
         for k = 1, 3 do local e = board[s.key][k]; r.icons[k + 1]:Set(e and e.it) end
     end
     head.worn:Hide(); head.reset:Hide()
-    head.slot:SetText(ns.SLOT[slot].name); head.vs:SetText("rank by base EP, gap to the first")
+    head.slot:SetText(ns.SLOT[slot].name); head.vs:SetText(b.name .. (b.trust == "low" and ", rough weights" or "") .. ", gap to the first in EP")
     list:Begin("guest" .. b.key .. slot .. ns.P().phase)
     for i, e in ipairs(board[slot]) do
         if i > SHOWN then break end
         local r, it, s = list:Row("item", LINE, Row), e.it, ns.Sources(e.it)
-        r.icon:Set(it)
+        r.icon:Set(it); Tag(r, b, it)
         r.name:SetText((ns.Look(it))); ns.Paint(r.name, ns.QualityColor(it.quality))
         local from = s[1]; for _, x in ipairs(s) do if x.kind == "d" then from = x break end end
         r.kind:SetTexture(ns.MEDIA .. "k_" .. (from and from.kind or "w"))
-        r.sub:SetText(ns.Missing(it) .. ns.SourceText(from))
+        r.sub:SetText(ns.Missing(b, it) .. ns.SourceText(from, it))
         r.gain:SetText(e.gap > -ns.EPS and "" or ns.Percent(e.gap)); ns.Paint(r.gain, C.muted)
         r.place:SetText("#" .. e.rank); ns.Paint(r.place, e.rank <= 3 and C.accent or C.dim); r.place:Show()
         r.own:Hide(); for _, btn in ipairs(r.ranks) do btn:Hide() end
@@ -164,11 +176,11 @@ local function DrawRow(b, e)
     local gain, s = ns.Gain(b, slot, it), ns.MainSource(it)
     r.id, r.has = it.id, ns.Has(b, it.id)
     r.place:Hide(); r.own:Show(); for _, btn in ipairs(r.ranks) do btn:Show() end
-    r.icon:Set(it)
+    r.icon:Set(it); Tag(r, b, it)
     r.name:SetText((ns.Look(it))); ns.Paint(r.name, ns.QualityColor(it.quality))
     r.kind:SetTexture(ns.MEDIA .. "k_" .. (s and s.kind or "w"))
-    r.sub:SetText(ns.Missing(it) .. (it.speed and ("%.2f, "):format(it.speed) or "") .. ns.SourceText(s))
-    r.gain:SetText(ns.GainText(it, gain, r.has)); ns.Paint(r.gain, gain > ns.EPS and C.up or C.muted)
+    r.sub:SetText(ns.Missing(b, it) .. (it.speed and ("%.2f, "):format(it.speed) or "") .. ns.SourceText(s, it))
+    r.gain:SetText(ns.GainText(b, it, gain, r.has)); ns.Paint(r.gain, gain > ns.EPS and C.up or C.muted)
     r.own.tex:SetVertexColor(unpack(r.has and C.up or C.low))
     local rank = 0
     for i, id in ipairs(ns.Picks(b, slot)) do if id == it.id then rank = i end end
@@ -179,70 +191,111 @@ local function DrawRow(b, e)
     end
 end
 
--- the player's own list: what is left to get first, then what they have
-local function DrawGoal(b)
+local WHY = "The site builds each set as a whole. The number is the rank by EP, which scores one item at a time: a set bonus is not in it."
+-- a set of the site or the player's own list: what is left to get first, then what they have. Of another class: its items in order
+local function DrawGoal(b, set)
+    local guest = ns.guest ~= nil
     local left, have, n, top = {}, {}, 0, nil
+    local board = ns.Board(b, set.preset ~= "pre")
     for i, S in ipairs(ns.SLOTS) do
-        local r, aims, worn, on = rows[S.key], ns.GoalItems(b, S.key), ns.Worn(b, S.key), S.key == slot
+        local r, aims, worn, on = rows[S.key], ns.GoalItems(b, S.key, set), ns.Worn(b, S.key), S.key == slot
         r.back:SetShown(on); r.mark:SetShown(on); ns.Paint(r.name, on and C.ink or C.dim)
-        r.icons[1]:Set(worn[1] and ns.Item(worn[1].id), worn[1] and worn[1].link)
+        r.icons[1]:Set(worn[1] and ns.Item(worn[1].id), worn[1] and worn[1].link); r.icons[1]:SetShown(not guest)
         r.icons[4]:Hide()
         r.icons[3]:SetShown(#S.inv > 1)
-        for k = 1, 2 do r.icons[k + 1]:Set(aims[k], nil, aims[k] and ns.GoalHas(b, aims[k])) end
+        for k = 1, 2 do r.icons[k + 1]:Set(aims[k], nil, not guest and aims[k] and ns.GoalHas(b, aims[k])) end
         for k, it in ipairs(aims) do
             n = n + 1
-            local has = ns.GoalHas(b, it)
-            local e = { it = it, slot = S, at = i * 10 + k, has = has, gain = ns.GoalGain(b, S.key, it) }
+            local has = not guest and ns.GoalHas(b, it)
+            local e = { it = it, slot = S, at = i * 10 + k, has = has, gain = not guest and ns.GoalGain(b, S.key, it) or 0 }
+            for _, x in ipairs(board[S.key]) do if x.id == it.id then e.rank = x.rank; if guest then e.gain = x.gap end break end end
             table.insert(has and have or left, e)
         end
     end
-    head.slot:SetText("My list"); head.vs:SetText(("%d of %d"):format(#have, n))
-    table.sort(left, function(x, y) local p, q = ns.Counted(x.it, x.gain), ns.Counted(y.it, y.gain); if p ~= q then return p > q end return x.at < y.at end)
-    list:Begin("goal" .. b.key)
-    if said and good == b.key then local r = list:Row("section", 24, Section); r.text:SetText(said); ns.Paint(r.text, C.up) end
-    for part, items in ipairs({ left, have }) do
-        if part == 2 and #have > 0 then local r = list:Row("section", 24, Section); r.text:SetText("You have"); ns.Paint(r.text, C.muted) end
-        for _, e in ipairs(items) do
-            local r, it, s = list:Row("goal", LINE, GoalRow), e.it, ns.MainSource(e.it)
+    head.worn:SetShown(not guest)
+    head.slot:SetText(set.preset and ns.AimName(set.preset) or "My list")
+    head.vs:SetText(guest and b.name or ("%d of %d"):format(#have, n))
+    if not guest then
+        table.sort(left, function(x, y) local p, q = ns.Counted(b, x.it, x.gain), ns.Counted(b, y.it, y.gain)
+            if p ~= q then return p > q end return x.at < y.at end)
+    end
+    list:Begin("goal" .. (set.preset or "") .. b.key)
+    if said and good == b.key then Line(24, said, C.up) end
+    if set.rough then Line(24, "The site calls this set a placeholder", C.note) end
+    for part, group in ipairs({ left, have }) do
+        if part == 2 and #group > 0 then Line(24, "You have", C.muted) end
+        for _, e in ipairs(group) do
+            local it, s = e.it, ns.MainSource(e.it)
+            local r = list:Row("goal", LINE + (it.enchant and 14 or 0), GoalRow)
+            if e.slot.key == slot and not top then top = r end
             r.id, r.has = it.id, e.has
-            r.back:SetShown(e.slot.key == slot); top = top or e.slot.key == slot and r
+            r.back:SetShown(e.slot.key == slot)
             r.icon:Set(it)
             r.name:SetText((ns.Look(it))); ns.Paint(r.name, ns.QualityColor(it.quality))
             r.kind:SetTexture(ns.MEDIA .. "k_" .. (s and s.kind or "u"))
-            r.sub:SetText(e.slot.name .. ", " .. ns.Missing(it) .. ns.SourceText(s, it))
-            r.gain:SetText(e.has and "" or ns.GainText(it, e.gain)); ns.Paint(r.gain, e.gain > ns.EPS and C.up or C.muted)
-            r.own.tex:SetVertexColor(unpack(e.has and C.up or C.low))
+            local needs = ns.NEEDS[it.id]
+            r.sub:SetText(e.slot.name .. ", " .. ns.Missing(b, it) .. (needs and ns.Hex(C.note) .. "needs " .. needs .. "|r" or ns.SourceText(s, it)))
+            r.enchant:SetText(it.enchant and "+ " .. it.enchant or "")
+            if guest then r.gain:SetText(e.gain > -ns.EPS and "" or ns.Percent(e.gain)); ns.Paint(r.gain, C.muted)
+            else r.gain:SetText(e.has and "" or ns.GainText(b, it, e.gain)); ns.Paint(r.gain, e.gain > ns.EPS and C.up or C.muted) end
+            r.place:SetText(e.rank and "#" .. e.rank or "-"); ns.Paint(r.place, e.rank and e.rank <= 3 and C.accent or C.dim)
+            r.own:SetShown(not guest); r.own.tex:SetVertexColor(unpack(e.has and C.up or C.low))
         end
     end
+    if set.preset then Line(40, WHY, C.muted) end
     list:Finish()
     if jump and top then list:To(top) end
     jump = false
 end
+-- the site has no such set for this spec
+local function DrawNone(b, aim)
+    for _, S in ipairs(ns.SLOTS) do
+        local r, worn, on = rows[S.key], ns.Worn(b, S.key)[1], S.key == slot
+        r.back:SetShown(on); r.mark:SetShown(on); ns.Paint(r.name, on and C.ink or C.dim)
+        r.icons[1]:Set(worn and ns.Item(worn.id), worn and worn.link); r.icons[1]:SetShown(not ns.guest)
+        for k = 2, 4 do r.icons[k]:Hide() end
+    end
+    head.worn:SetShown(not ns.guest)
+    head[2]:SetText(""); head.slot:SetText(ns.AimName(aim)); head.vs:SetText(b.name)
+    list:Begin("none")
+    Line(60, ("WoWSims has no %s set for this spec yet.%s"):format(ns.AimName(aim), ns.guest and "" or " Tooltips and loot follow the top 3 meanwhile. My list takes a set made on the site."), C.muted)
+    list:Finish()
+end
 
 local function Draw(b)
-    local own = ns.Shown() == "list"
-    local open = own and not ns.Goal(b) or ns.goalOpen == true
+    local aim = ns.Shown()
+    local own, listed = aim == "list", aim ~= "top"
+    local set
+    if ns.guest then set = listed and ns.Preset(b, aim) or nil else set = ns.Goal(b) end
+    local open = own and (not set or ns.goalOpen == true)
     paste:SetShown(open); list:SetShown(not open); head.panel:SetShown(not open)
     head.import:SetShown(own); head.drop:SetShown(own); head.undo:SetShown(own and ns.CanUndoGoal(b))
-    head[2]:SetText(own and "Goal" or "1"); head[3]:SetShown(not own); head[4]:SetShown(not own)
+    head[2]:SetText(listed and "Goal" or "1"); head[3]:SetShown(not listed); head[4]:SetShown(not listed)
     for _, r in pairs(rows) do for k = 1, 4 do r.icons[k]:Show() end end
+    head.key:SetShown(listed and not own and set ~= nil)
+    if not own then said = nil end
     if open then
+        local has = ns.HasGoal(b)
         paste.sub:SetText("For " .. b.name .. ", or the spec of the export")
         paste.say:SetText(said or ""); ns.Paint(paste.say, good and C.up or C.note)
-        paste.back:SetShown(ns.Goal(b) ~= nil); paste.undo:SetShown(not ns.Goal(b) and ns.CanUndoGoal(b))
-    end
-    if open and not ns.Goal(b) then                      -- no list yet: only what is worn, beside the place to paste
-        for _, s in ipairs(ns.SLOTS) do
-            local r, worn = rows[s.key], ns.Worn(b, s.key)[1]
-            r.back:Hide(); r.mark:Hide(); ns.Paint(r.name, C.dim)
-            r.icons[1]:Set(worn and ns.Item(worn.id), worn and worn.link)
-            for k = 2, 4 do r.icons[k]:Hide() end
+        paste.back:SetShown(has); paste.undo:SetShown(not has and ns.CanUndoGoal(b))
+        if not has then                                  -- no list yet: only what is worn, beside the place to paste
+            for _, s in ipairs(ns.SLOTS) do
+                local r, worn = rows[s.key], ns.Worn(b, s.key)[1]
+                r.back:Hide(); r.mark:Hide(); ns.Paint(r.name, C.dim)
+                r.icons[1]:Set(worn and ns.Item(worn.id), worn and worn.link)
+                for k = 2, 4 do r.icons[k]:Hide() end
+            end
+            head.worn:Show(); head[2]:SetText("")
+            return
         end
-        head[2]:SetText("")
-        return
+        set = ns.Char().goals[b.key]
     end
-    if own and ns.Goal(b) then head.worn:Show(); head.reset:Hide(); return DrawGoal(b) end
-    if not own then said = nil end
+    if listed then
+        head.reset:Hide()
+        if set then return DrawGoal(b, set) end
+        return DrawNone(b, aim)
+    end
     if ns.guest then return DrawGuest(b) end
     head.worn:Show()
     for _, s in ipairs(ns.SLOTS) do
@@ -258,8 +311,8 @@ local function Draw(b)
     local worn = ns.Worn(b, slot)[1]
     head.slot:SetText(ns.SLOT[slot].name)
     local wornItem = worn and ns.Item(worn.id)
-    head.vs:SetText(wornItem and "EP vs " .. (ns.Look(wornItem)) .. " " .. ns.Missing(wornItem) or worn and "The worn item is unknown, it counts as 0" or "Nothing worn")
-    head.reset:SetShown(not own and ns.OwnPicks(b, slot) ~= nil)
+    head.vs:SetText(wornItem and "EP vs " .. (ns.Look(wornItem)) .. " " .. ns.Missing(b, wornItem) or worn and "The worn item is unknown, it counts as 0" or "Nothing worn")
+    head.reset:SetShown(ns.OwnPicks(b, slot) ~= nil)
 
     -- the picks, the best by EP and what is worn, in one list; the effects EP cannot score come after, to rank by hand
     local seen, all, blind = {}, {}, {}
@@ -267,21 +320,21 @@ local function Draw(b)
         if not it or seen[it.id] then return end
         seen[it.id] = true
         local e = { it = it, ep = ns.Score(b, slot, it) }
-        if it.fx and ns.Gain(b, slot, it) < ns.EPS and not ns.Has(b, it.id) then blind[#blind + 1] = e else all[#all + 1] = e end
+        if ns.Unscored(b, it) and ns.Gain(b, slot, it) < ns.EPS and not ns.Has(b, it.id) then blind[#blind + 1] = e else all[#all + 1] = e end
     end
     for _, id in ipairs(ns.Picks(b, slot)) do add(ns.Item(id)) end
     for _, w in ipairs(ns.Worn(b, slot)) do add(ns.ItemOf(w.link)) end
-    for _, e in ipairs(ns.Pool(b, slot)) do if #all < SHOWN or e.it.fx and #blind < SHOWN then add(e.it) end end
+    for _, e in ipairs(ns.Pool(b, slot)) do if #all < SHOWN or ns.Unscored(b, e.it) and #blind < SHOWN then add(e.it) end end
     local function byEP(x, y) if x.ep ~= y.ep then return x.ep > y.ep end return x.it.id < y.it.id end
     table.sort(all, byEP); table.sort(blind, byEP)
     list:Begin(b.key .. slot)
     for _, e in ipairs(all) do DrawRow(b, e) end
     if #blind > 0 then
-        local r = list:Row("section", 24, Section); r.text:SetText("Effects EP cannot score, rank them yourself"); ns.Paint(r.text, C.muted)
+        Line(24, "Effects that nothing could score, rank them yourself", C.muted)
         for _, e in ipairs(blind) do DrawRow(b, e) end
     end
     list:Finish()
 end
-function ns.ShowSlot(key) slot = key; ns.Open("gear") end
+function ns.ShowSlot(key) slot, jump = key, true; ns.Open("gear") end
 
 ns.AddPage("gear", "Gear", { build = Build, draw = Draw, bar = true })

@@ -143,10 +143,17 @@ function ns.ItemIcon(parent, size)
     end)
     return i
 end
--- the small square before a gain: the rank in the top 3, or a target when the player's own list is in use
+-- the small square before a gain: the rank in the top 3, or a target when a set is aimed for
 function ns.Badge(b, rank) return MEDIA .. (ns.Goal(b) and "goal" or "rank" .. rank) end
--- what EP leaves out of an item, in few words
-function ns.Missing(it) return #it.miss > 0 and ns.Hex(C.note) .. table.concat(it.miss, ", ") .. "|r " or "" end
+-- what EP leaves out of an item for a build, in few words: { "proc", "set" }. What the simulator measured is counted
+local MEASURED = { proc = true, use = true, effect = true }
+function ns.LeftOut(b, it)
+    if not it.fx or ns.Unscored(b, it) then return it.miss end
+    local out = {}
+    for _, m in ipairs(it.miss) do if not MEASURED[m] then out[#out + 1] = m end end
+    return out
+end
+function ns.Missing(b, it) local m = ns.LeftOut(b, it); return #m > 0 and ns.Hex(C.note) .. table.concat(m, ", ") .. "|r " or "" end
 
 -- one item: picture, rank, name with a line under it, gain. r:Set(entry, sub, build)
 function ns.ItemRow(parent, h)
@@ -164,10 +171,10 @@ function ns.ItemRow(parent, h)
         self.name:SetWidth(w); self.sub:SetWidth(w)
         local name = ns.Look(e.it)
         self.name:SetText(name); ns.Paint(self.name, ns.QualityColor(e.it.quality))
-        self.sub:SetText(ns.Missing(e.it) .. (sub or ""))
+        self.sub:SetText(ns.Missing(e.b, e.it) .. (sub or ""))
         self.aim:SetShown(e.goal == true)
         self.rank:SetText(not e.goal and e.rank and e.rank > 0 and e.rank or ""); ns.Paint(self.rank, e.rank == 1 and C.accent or C.dim)
-        self.gain:SetText(ns.GainText(e.it, e.gain)); ns.Paint(self.gain, e.gain > ns.EPS and C.up or C.muted)
+        self.gain:SetText(ns.GainText(e.b, e.it, e.gain)); ns.Paint(self.gain, e.gain > ns.EPS and C.up or C.muted)
     end
     return r
 end

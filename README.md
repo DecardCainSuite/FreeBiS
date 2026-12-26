@@ -1,7 +1,7 @@
 <p align="center"><img src="curseforge/images/FreeBiS-logo-400.png" width="120" alt="FreeBiS logo"></p>
 <h1 align="center">FreeBiS</h1>
 <p align="center">Your best items for each spec and slot, the dungeons with the most upgrades left, and the gain in EP on every item. Imports sets and weights from WoWSims.</p>
-<p align="center">version <b>0.4.0</b> · WoW Forever (1.60.1) · <code>/fbis</code></p>
+<p align="center">version <b>0.5.0</b> · WoW Forever (1.60.1) · <code>/fbis</code></p>
 
 ![FreeBiS](curseforge/images/fbis_1.png)
 
@@ -30,9 +30,10 @@ FreeBiS answers two questions: **what are the best items for my spec**, and **wh
 
 ## Gear
 
-- Your **top 3 for each slot**, for each spec of your class, before raids or with them.
+- Your **top 3 for each slot**, for each spec of your class, with or without raids.
+- **Pre-raid BiS** and **Raid BiS**: the whole sets that WoWSims Forever publishes for your spec, with their enchants and the rank of each item by EP.
 - Click 1, 2 or 3 on any item to make your own choice. Tick what you already have.
-- Choose what counts: dungeons, quests, crafting, vendors, PvP, open world.
+- Choose what counts in the top 3: raids, dungeons, quests, crafting, vendors, PvP, open world.
 
 ## Dungeons
 
@@ -72,8 +73,10 @@ FreeBiS works on its own. With **Free Hub** installed, its options and profiles 
 
 ## Good to know
 
-- Built for WoW Forever. This is the first public version: reports are welcome in the comments.
-- Procs, use effects and set bonuses are not counted. The addon names them on the item, so you can rank it by hand.
+- Built for WoW Forever. Reports are welcome in the comments.
+- For damage specs, procs, use effects and weapon speed are counted, as measured with the WoWSims simulator. What it does not measure, and set bonuses, is named on the item, so you can rank it by hand.
+- A set of the site and the top 3 can differ: the site builds a set as a whole, the top 3 scores one item at a time.
+- WoWSims has no set yet for Restoration shamans and druids, Holy and Discipline priests, and a few others. The addon says so.
 - Healers' weights are rough, and marked as such.
 - Green items with random stats and items without a known source are left out of the rankings. Your own list keeps them.
 - Your data stays on your computer. Nothing is sent: you copy and paste the links yourself.

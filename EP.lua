@@ -168,11 +168,20 @@ end
 -- ------------------------------------------------------------ weights and EP
 local plain = false                                      -- true while the base weights are asked for
 function ns.Weights(b) return not plain and ns.Char().weights[b.key] or b end
--- an item's EP in a slot: every stat at its weight, and a weapon's DPS at the weight of its hand
+-- what the simulator measured for the effects of an item in a build, in EP; nil when it measured nothing that stands out
+function ns.Measured(b, slot, it)
+    local f = ns.FX[b.key]
+    if not f then return nil end
+    if slot == "oh" and f.oh and it.type == 13 then return f.oh[it.id] end
+    return f[it.id]
+end
+-- an effect that neither the weights nor the simulator scored
+function ns.Unscored(b, it) return it.fx and not (b and (ns.Measured(b, nil, it) or ns.Measured(b, "oh", it))) end
+-- an item's EP in a slot: every stat at its weight, a weapon's DPS at the weight of its hand, and its effects as measured
 function ns.EP(b, slot, it)
     if not it then return 0 end
     local w = ns.Weights(b)
-    local v, sw = 0, w.w
+    local v, sw = ns.Measured(b, slot, it) or 0, w.w
     for k, x in pairs(it.stats) do
         if k == 114 or k == 115 then                     -- crit in percent on the item: spells for a build that gains nothing from attack power
             if (k == 115) == (b.w[14] == nil and b.w[15] == nil) then v = v + x * (sw[18] or 0) end
@@ -343,7 +352,9 @@ function ns.IsWorn(b, id) for _, l in pairs(ns.Gear(b)) do if ns.ItemID(l) == id
 function ns.Has(b, id) return ns.IsWorn(b, id) or ns.Char().owned[id] == true or Carried()[id] == true end
 
 -- ------------------------------------------------------------ the ranking of a slot
--- every item worth listing for a build: level 45 and more, rare or better, in this phase, without a random suffix
+-- every item worth listing for a build: level 40 and more, rare or better, in this phase, with a known source and without
+-- a random suffix. What the site puts in a set for the build is listed too, whatever its level, quality or source
+local LEVEL = 40
 local function Sorted(b)
     local bySlot = {}
     for _, s in ipairs(ns.SLOTS) do bySlot[s.key] = {} end
@@ -353,7 +364,7 @@ local function Sorted(b)
         ids = {}
         for id, row in pairs(ns.ITEMS) do
             local q, lvl = row:match("^[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;(%d*);[^;]*;(%d*);")
-            if (tonumber(q) or 0) >= 3 and (lvl == "" and 55 or tonumber(lvl)) >= 45 then
+            if (tonumber(q) or 0) >= 3 and (lvl == "" and 55 or tonumber(lvl)) >= LEVEL then
                 local it = ns.Item(id)
                 if not it.points and not it.later and not it.prof and ClassWears(it, b.class) then ids[#ids + 1] = id end
             end
@@ -362,7 +373,13 @@ local function Sorted(b)
     end
     for _, id in ipairs(ids) do
         local it = ns.Item(id)
-        if #ns.Sources(it) > 0 then for _, s in ipairs(ns.SlotsOf(b, it)) do bySlot[s][#bySlot[s] + 1] = { it = it, id = id, ep = ns.EP(b, s, it) } end end
+        if #ns.Sources(it) > 0 and not ns.InSets(b, id) then for _, s in ipairs(ns.SlotsOf(b, it)) do bySlot[s][#bySlot[s] + 1] = { it = it, id = id, ep = ns.EP(b, s, it) } end end
+    end
+    for id, which in pairs(ns.SetItems(b)) do
+        local it = ns.Item(id)
+        if it and not it.points and not it.prof then
+            for _, s in ipairs(ns.SlotsOf(b, it)) do bySlot[s][#bySlot[s] + 1] = { it = it, id = id, ep = ns.EP(b, s, it), sourceless = #ns.Sources(it) == 0, pre = which.pre } end
+        end
     end
     local one, off = 0, bySlot.oh[1] and 0
     for _, e in ipairs(bySlot.mh) do if e.it.hand ~= 4 then one = math.max(one, e.ep) end end
@@ -382,7 +399,8 @@ function ns.Pool(b, slot)
     return Memo("pool", b.key .. slot, function()
         local on, raid, out = ns.P().src, ns.P().phase == "raid", {}
         for _, e in ipairs(Candidates(b)[slot]) do
-            if raid or not e.it.raid then
+            if e.sourceless then if raid or e.pre then out[#out + 1] = e end
+            elseif raid or not e.it.raid then
                 for _, s in ipairs(ns.Sources(e.it)) do
                     if on[s.kind] and (raid or s.kind ~= "d" or not ns.DUNGEONS[s.dungeon].raid) then out[#out + 1] = e; break end
                 end
@@ -406,7 +424,7 @@ function ns.Board(b, raid)
     for _, s in ipairs(ns.SLOTS) do
         local list = {}
         for _, e in ipairs(by[s.key]) do
-            local open = raid
+            local open = raid or e.sourceless and e.pre
             if not raid and not e.it.raid then for _, x in ipairs(ns.Sources(e.it)) do if x.kind ~= "d" or not ns.DUNGEONS[x.dungeon].raid then open = true end end end
             if open then list[#list + 1] = e end
         end
@@ -434,8 +452,10 @@ end
 function ns.Standing(it)
     if it.points then return nil, "Random stats, not ranked" end
     if it.prof then return nil, "Needs a profession, not ranked" end
-    if it.later then return nil, "Of a later phase, not ranked" end
-    if it.quality < 3 or (it.level > 0 and it.level or 55) < 45 then return nil, "Too low to be ranked" end
+    local set = false
+    for _, b in pairs(ns.BUILD) do if ns.InSets(b, it.id) then set = true break end end
+    if it.later and not set then return nil, "Of a later phase, not ranked" end
+    if not set and (it.quality < 3 or (it.level > 0 and it.level or 55) < LEVEL) then return nil, "Too low to be ranked" end
     local raid, out = it.raid or ns.P().phase == "raid", {}
     for _, class in ipairs(CLASSES) do
         for _, b in ipairs(ns.BuildsOf(class)) do
@@ -453,7 +473,7 @@ end
 
 local function PickKey(b) return b.key .. ":" .. ns.P().phase end
 function ns.OwnPicks(b, slot) local p = ns.Char().picks[PickKey(b)]; return p and p[slot] end
--- the top 3 of a slot: the player's own, or the best three by EP. With a list from WoWSims in use: its items
+-- the top 3 of a slot: the player's own, or the best three by EP. With a set from WoWSims in use: its items
 function ns.Picks(b, slot)
     return Memo("picks", b.key .. slot, function()
         if ns.Goal(b) then local out = {}; for i, it in ipairs(ns.GoalItems(b, slot)) do out[i] = it.id end return out end
@@ -518,20 +538,20 @@ function ns.IsUpgrade(b, slot, it)
     if ns.Goal(b) and ns.InGoal(b, slot, it) then return not ns.GoalHas(b, it) end
     if ns.Has(b, it.id) then return false end
     if ns.Gain(b, slot, it) > EPS then return true end
-    if it.fx then for _, id in ipairs(ns.OwnPicks(b, slot) or {}) do if id == it.id then return true end end end
+    if ns.Unscored(b, it) then for _, id in ipairs(ns.OwnPicks(b, slot) or {}) do if id == it.id then return true end end end
     return false
 end
 function ns.Percent(v) if math.abs(v) < EPS then return "0.0%" end return (v > 0 and "+" or "") .. ("%.1f%%"):format(v) end
--- what to write for a gain: an effect that EP cannot score shows a question mark instead of a loss
-function ns.Counted(it, v) return it.fx and v < EPS and 0 or v end
-function ns.GainText(it, v, has) if it.fx and v < EPS and not has then return "?" end return ns.Percent(v) end
+-- what to write for a gain: an effect that nothing scored shows a question mark instead of a loss
+function ns.Counted(b, it, v) return ns.Unscored(b, it) and v < EPS and 0 or v end
+function ns.GainText(b, it, v, has) if ns.Unscored(b, it) and v < EPS and not has then return "?" end return ns.Percent(v) end
 
 -- ------------------------------------------------------------ dungeons
 -- what each dungeon still has for a build: list of { key, items, gain, bosses }, then the other sources by kind
 function ns.Dungeons(b)
     return Memo("dungeons", b.key, function()
         local P, by, list, other = ns.P(), {}, {}, {}
-        local goal = ns.Goal(b) ~= nil                   -- the player's list: every source counts, and every item of it
+        local goal = ns.Goal(b) ~= nil                   -- a set: every source counts, and every item of it
         local Gain = goal and ns.GoalGain or ns.Gain
         for _, S in ipairs(ns.SLOTS) do
             local slot, seen, all = S.key, {}, {}
@@ -549,7 +569,7 @@ function ns.Dungeons(b)
                             local e = d.has[a.it.id .. slot]
                             if not e then
                                 -- a one-hand weapon listed for both hands counts once
-                                e = { it = a.it, slot = slot, gain = Gain(b, slot, a.it), rank = a.rank, goal = goal }
+                                e = { it = a.it, slot = slot, gain = Gain(b, slot, a.it), rank = a.rank, goal = goal, b = b }
                                 d.has[a.it.id .. slot] = e
                                 local twin = d.has[a.it.id]
                                 if not twin then d.has[a.it.id] = e; d.items[#d.items + 1] = e
@@ -567,7 +587,7 @@ function ns.Dungeons(b)
                         if kind then
                             local o = other[kind]
                             if not o then o = { key = kind, items = {}, has = {} }; other[kind] = o end
-                            if not o.has[a.it.id] then o.has[a.it.id] = true; o.items[#o.items + 1] = { it = a.it, slot = slot, gain = Gain(b, slot, a.it), rank = a.rank, goal = goal } end
+                            if not o.has[a.it.id] then o.has[a.it.id] = true; o.items[#o.items + 1] = { it = a.it, slot = slot, gain = Gain(b, slot, a.it), rank = a.rank, goal = goal, b = b } end
                         end
                     end
                 end
@@ -587,7 +607,7 @@ function ns.Dungeons(b)
             end
             if two > (best.mh or 0) + (best.oh or 0) then best.mh, best.oh = two, nil end      -- a two-hander, or the pair
             d.gain = 0
-            if goal then for _, e in ipairs(d.items) do d.gain = d.gain + ns.Counted(e.it, e.gain) end      -- all of them will be worn
+            if goal then for _, e in ipairs(d.items) do d.gain = d.gain + ns.Counted(b, e.it, e.gain) end      -- all of them will be worn
             else for _, g in pairs(best) do d.gain = d.gain + g end end
             table.sort(d.items, order)
             for _, bo in ipairs(d.bosses) do table.sort(bo.items, function(x, y) return order(x.e, y.e) end) end

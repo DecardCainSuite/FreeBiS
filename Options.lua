@@ -29,7 +29,7 @@ local function Build()
         for _, b in ipairs(ns.Builds()) do specs[#specs + 1] = { key = b.key, label = b.name } end
         c:Dropdown("Your spec", function() return specs end, get("spec"), set("spec"))
     end
-    c:Choice("Items from", { { "pre", "Pre-raid" }, { "raid", "With raids" }, { "list", "My list" } }, ns.Shown, function(v) ns.Show(v); if v == "list" and ns.WindowShown() then Front(ns.window) end hub:Refresh() end)
+    c:Choice("Aim for", ns.AIMS, ns.Shown, function(v) ns.Show(v); if v == "list" and ns.WindowShown() then Front(ns.window) end hub:Refresh() end)
     for _, k in ipairs(ns.KINDS) do
         c:Switch("Count: " .. k[2], function() return ns.P().src[k[1]] end, function(v) ns.P().src[k[1]] = v; ns.Changed(); hub:Refresh() end)
     end

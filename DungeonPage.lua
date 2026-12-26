@@ -3,7 +3,7 @@
 local ADDON, ns = ...
 local C = ns.C
 local LEFT, ROW, OTHER = 268, 32, 28
-local list, detail, head, chosen = nil, nil, {}, nil
+local list, detail, head, chosen, picks = nil, nil, {}, nil, {}
 
 function ns.DungeonArt(t, key)
     local art = ns.DUNGEONS[key].art
@@ -42,7 +42,18 @@ end
 local function Item(parent) return ns.ItemRow(parent, 36) end
 
 local function Build(f)
-    list = ns.List(f); list:SetPoint("TOPLEFT"); list:SetSize(LEFT, 472 - 2 - 32 - 36)
+    -- what is listed and in which order
+    local top = CreateFrame("Frame", nil, f); top:SetPoint("TOPLEFT"); top:SetSize(LEFT, 26); ns.Rule(top, "BOTTOM")
+    local function Pick(text, key, value, at)
+        local b = ns.Flat(top, text, 12, function() ns.P()[key] = value; ns.Changed() end)
+        b:SetSize(b.label:GetStringWidth() + 12, 24); b:SetPoint("LEFT", at, 0)
+        b.key, b.value = key, value
+        table.insert(picks, b)
+        return at + b:GetWidth()
+    end
+    Pick("Everything", "scope", "all", Pick("Top 3 only", "scope", "top", 4))
+    Pick("By EP", "sort", "gain", Pick("By count", "sort", "count", LEFT - 110))
+    list = ns.List(f); list:SetPoint("TOPLEFT", 0, -26); list:SetSize(LEFT, 472 - 2 - 32 - 36 - 26)
     local p = CreateFrame("Frame", nil, f); p:SetPoint("TOPLEFT", LEFT, 0); p:SetPoint("BOTTOMRIGHT"); ns.Rule(p, "LEFT")
     local h = CreateFrame("Frame", nil, p); h:SetPoint("TOPLEFT"); h:SetPoint("TOPRIGHT"); h:SetHeight(26); ns.Rule(h, "BOTTOM")
     head.gain = ns.Text(h, 13, C.up, "RIGHT"); head.gain:SetPoint("RIGHT", -10, 0)
@@ -68,7 +79,9 @@ end
 local KINDS = { { "u", "Source unknown" } }              -- the last one is for a list of the player's own
 for i, k in ipairs(ns.KINDS) do table.insert(KINDS, i, k) end
 local function Draw(b)
-    local D = ns.Dungeons(b)
+    local aim, goal = ns.Shown(), ns.Goal(b)
+    local D = (aim == "top" or goal) and ns.Dungeons(b) or { list = {}, other = {} }
+    for _, p in ipairs(picks) do p:On(ns.P()[p.key] == p.value); p:SetShown(p.key == "sort" or aim == "top") end
     local pick, first
     list:Begin(b.key .. ns.Shown())
     for _, d in ipairs(D.list) do first = first or d.key; if d.key == chosen then pick = d end end
@@ -90,7 +103,7 @@ local function Draw(b)
         end
     end
     list:Finish()
-    head.none:SetShown(not pick); head.none:SetText(ns.Goal(b) and "You have everything of your list" or "Nothing left to get with these filters")
+    head.none:SetShown(not pick); head.none:SetText(goal and "You have everything of " .. ns.AimName() or aim ~= "top" and "No " .. (ns.AimName():gsub("^your ", "")) .. " for this spec" or "Nothing left to get with these filters")
     head.name:SetText(""); head.levels:SetText(""); head.gain:SetText("")
     detail:Begin(b.key .. tostring(chosen))
     if pick and pick.bosses then
