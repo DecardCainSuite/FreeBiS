@@ -1,0 +1,154 @@
+{
+ "addon": "FreeBiS",
+ "name": "FreeBiS",
+ "prefix": "fbis",
+ "slides": [
+  {
+   "wide": true,
+   "title": "FreeBiS",
+   "text": "The best items for your spec, and what each one is worth to you.",
+   "bullets": [
+    "Your top 3 for every slot",
+    "Before raids, or with them",
+    "Gains against the gear you wear"
+   ],
+   "shots": [
+    {
+     "id": "gear",
+     "what": "The Gear page"
+    }
+   ]
+  },
+  {
+   "wide": true,
+   "title": "Where to go next",
+   "text": "Dungeons in order, by the upgrades they still hold for you.",
+   "bullets": [
+    "Every boss with its items",
+    "Sorted by count or by gain",
+    "Quests, crafting and vendors too"
+   ],
+   "shots": [
+    {
+     "id": "dungeons",
+     "what": "The Dungeons page"
+    }
+   ]
+  },
+  {
+   "row": true,
+   "title": "On every item",
+   "text": "The gain for each of your specs, under any item you hover.",
+   "bullets": [
+    "Its place in your top 3",
+    "Dungeon set pieces also show what they turn into",
+    "What is not counted is named"
+   ],
+   "shots": [
+    {
+     "id": "tip_shadowcraft",
+     "what": "A tooltip",
+     "max": 1.4
+    },
+    {
+     "id": "mage_tip",
+     "what": "A mage's tooltip",
+     "max": 1.4
+    }
+   ]
+  },
+  {
+   "wide": true,
+   "title": "Aim for your own list",
+   "text": "Build a set on WoWSims, copy its link, paste it in the game.",
+   "bullets": [
+    "A target on each of its items",
+    "Dungeons follow your list",
+    "Your top 3 stays as it is"
+   ],
+   "shots": [
+    {
+     "id": "list_gear",
+     "what": "My list"
+    }
+   ]
+  },
+  {
+   "title": "At the door",
+   "text": "Enter a dungeon and see what is worth looking for inside.",
+   "bullets": [
+    "Only what still improves your gear",
+    "With the boss that drops it"
+   ],
+   "shots": [
+    {
+     "id": "entrance",
+     "what": "Dungeon entrance",
+     "max": 2
+    }
+   ]
+  },
+  {
+   "title": "When it drops",
+   "text": "The gain for each of your specs, right where you roll.",
+   "bullets": [
+    "Under the item, above the rolls",
+    "In Free Chat's roll windows, shown here, or the game's own"
+   ],
+   "shots": [
+    {
+     "id": "chat_folded",
+     "what": "Rolls",
+     "max": 1.8
+    }
+   ]
+  },
+  {
+   "row": true,
+   "title": "Is it really their BiS?",
+   "text": "Hold Alt on any item, even one linked in chat.",
+   "bullets": [
+    "Its rank for every class and spec",
+    "And how far it is from the first one"
+   ],
+   "shots": [
+    {
+     "id": "other_alt2",
+     "what": "Ranks",
+     "max": 1.8
+    }
+   ]
+  },
+  {
+   "wide": true,
+   "title": "All nine classes",
+   "text": "Look at the ranking of any class. Your own picks do not move.",
+   "bullets": [
+    "37 builds",
+    "Only what a class can really use"
+   ],
+   "shots": [
+    {
+     "id": "other_shaman",
+     "what": "Another class"
+    }
+   ]
+  },
+  {
+   "wide": true,
+   "title": "Your own weights",
+   "text": "Base weights are included. Better ones are two copies away.",
+   "bullets": [
+    "Send your gear to WoWSims",
+    "Paste the weights it gives back",
+    "Go back to the base ones at any time"
+   ],
+   "shots": [
+    {
+     "id": "weights",
+     "what": "The EP weights page"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+*.bak
+*.orig
+*.tmp
+_to_delete/
+.release/
+__pycache__/
+
+# pictures drawn by render.py: only those of the gallery are kept
+curseforge/shots/*.png

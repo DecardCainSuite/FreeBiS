@@ -1,0 +1,11 @@
+FreeBiS - credits
+
+Items, stats, sources, talents, base weights and simulator
+  WoWSims Forever, https://github.com/wowsims/forever (MIT, see LICENSE-WoWSims.txt)
+  Simulator: https://www.wowsims.com/forever/
+
+Base weights of the restoration shaman and the restoration druid
+  SixtySim (sixtysim.com), https://sixtysim.com
+
+Kill counts of dungeon bosses
+  Efficient Games, https://efficient.games, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), kept for the items ranked here

@@ -1,0 +1,128 @@
+{
+  "apiVersion": 5,
+  "raidBuffs": {
+    "markOfTheWild": true,
+    "powerWordFortitude": true,
+    "strengthOfEarthTotem": 1,
+    "graceOfAirTotem": 1,
+    "windfuryTotem": true,
+    "battleShout": 1,
+    "leaderOfThePack": true
+  },
+  "debuffs": {
+    "curseOfElements": true,
+    "curseOfRecklessness": true,
+    "sunderArmor": true,
+    "giftOfArthas": true
+  },
+  "partyBuffs": {
+  },
+  "player": {
+    "apiVersion": 5,
+    "name": "Player",
+    "race": "RaceHuman",
+    "class": "ClassRogue",
+    "equipment": {
+      "items": [
+        {"id":17715},
+        {"id":13177},
+        {"id":11685},
+        {"id":276737},
+        {"id":14637},
+        {"id":16714},
+        {"id":18377},
+        {"id":18505},
+        {"id":18682},
+        {"id":14641},
+        {"id":18302},
+        {"id":13373},
+        {"id":19024},
+        {"id":17774},
+        {"id":22384},
+        {"id":279259},
+        {"id":18738}
+      ]
+    },
+    "consumables": {
+      "flaskId": 274275,
+      "foodId": 250072,
+      "conjuredId": 7676,
+      "mhImbueId": 18262,
+      "ohImbueId": 18262,
+      "extraIds": [
+        12460,
+        12451,
+        8412,
+        12217
+      ],
+      "elixirIds": [
+        13452,
+        250335,
+        247755
+      ],
+      "mhWeaponImbueId": 8928,
+      "ohWeaponImbueId": 8985,
+      "offensivePotId": 250943
+    },
+    "bonusStats": {
+      "apiVersion": 5,
+      "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+      "pseudoStats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+    },
+    "itemSwap": {"items":[{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{},{}],"prepullBonusStats":{"apiVersion":5,"stats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"pseudoStats":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}},
+    "buffs": {
+      "greaterBlessingOfKings": true,
+      "greaterBlessingOfMight": 1
+    },
+    "rogue": {
+      "options": {
+        "classOptions": {
+        }
+      }
+    },
+    "talentsString": "00530320201-3200132202012321551",
+    "profession1": "Engineering",
+    "cooldowns": {
+    },
+    "rotation": {
+      "type": "TypeSimple",
+      "simple": {
+        "specRotationJson": "{\"useSliceAndDice\":true}"
+      }
+    },
+    "reactionTimeMs": 150,
+    "reactionTimeMaxMs": 350,
+    "distanceFromTarget": 5,
+    "healingModel": {
+    }
+  },
+  "encounter": {
+    "apiVersion": 5,
+    "duration": 180,
+    "durationVariation": 5,
+    "executeProportion20": 0.2,
+    "executeProportion35": 0.35,
+    "targets": [
+      {
+        "id": 31146,
+        "name": "Raid Target",
+        "level": 63,
+        "stats": [0,0,0,0,0,0,0,0,0,0,0,0,0,0,337.47,0,0,0,0,0,0,0,0,0,0,54,0,0,3731,0,1428900,0,0,0,0,0,0,0,0,0],
+        "minBaseDamage": 5085.15,
+        "damageSpread": 0.116,
+        "swingSpeed": 3,
+        "parryHaste": true,
+        "canCrush": true,
+        "creatureMeleeDamageMod": 1.05
+      }
+    ],
+    "areaTypes": [
+      "AreaTypeForestGrassland",
+      "AreaTypeMountainous"
+    ],
+    "zoneId": 16597
+  },
+  "healingSettings": {
+    "groupSize": 10
+  }
+}

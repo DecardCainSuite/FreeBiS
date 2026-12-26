@@ -1,0 +1,38 @@
+## Interface: 16001
+## Title: FreeBiS
+## Notes: Your best in slot and pre-raid top 3 for each spec, the dungeons with the most upgrades left, and the gain in EP on every item. /fbis
+## Category: Inventory
+## Author: DecardCain
+## Version: 0.4.0
+## IconTexture: Interface\AddOns\FreeBiS\Media\icon
+## OptionalDeps: FreeHub, FreeChat, FreeBags, LibSharedMedia-3.0, SharedMediaAdditionalFonts
+## SavedVariables: FreeBiSDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Libs\LibFreeMedia-1.0\LibFreeMedia-1.0.lua
+Libs\LibFreeProfiles-1.0\LibFreeProfiles-1.0.lua
+Libs\LibFreeUI-1.0\LibFreeUI-1.0.lua
+
+ItemData.lua
+TalentData.lua
+Core.lua
+EP.lua
+EPData.lua
+Sim.lua
+Goal.lua
+Draw.lua
+Window.lua
+GearPage.lua
+DungeonPage.lua
+WeightsPage.lua
+Tooltip.lua
+Others.lua
+Marks.lua
+Entrance.lua
+Loot.lua
+Welcome.lua
+Options.lua
+Minimap.lua
