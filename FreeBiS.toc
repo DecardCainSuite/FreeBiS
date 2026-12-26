@@ -4,6 +4,7 @@
 ## Category: Inventory
 ## Author: DecardCain
 ## Version: 0.4.0
+## X-Curse-Project-ID: 1906098
 ## IconTexture: Interface\AddOns\FreeBiS\Media\icon
 ## OptionalDeps: FreeHub, FreeChat, FreeBags, LibSharedMedia-3.0, SharedMediaAdditionalFonts
 ## SavedVariables: FreeBiSDB
