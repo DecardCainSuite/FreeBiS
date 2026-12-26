@@ -116,7 +116,17 @@ SCENES = {
     { "list_other", function() ns.ShowDungeon("u"); return Go("dungeons") end },
     { "list_loot", function() ns.window:Hide(); ns.LootDemo(); return FreeBiSLootDemo end },
     { "list_tip", function() FreeBiSLootDemo:Hide(); return Tip(16707) end },
-    { "mage_gear", function() ns.Char().goals = {}; CLASS = "MAGE"; WORN = { 16686, 0, 16689, 0, 16688, 16683, 0, 0, 16687, 16682, 0, 0, 0, 0, 873, 0, 0 }; TALENTS = ns.BUILD.MAGE_frost.talents
+    { "set_pre", function() FreeBiSLootDemo:Hide(); ns.view = "ROGUE_swords"; ns.goalOpen = nil; ns.ShowSlot("head"); ns.Show("pre"); return Go("gear") end },
+    { "set_bis", function() ns.Show("bis"); return Go("gear") end },
+    { "set_bis_end", function() ns.ShowSlot("ranged"); return Go("gear") end },
+    { "set_dungeons", function() return Go("dungeons") end },
+    { "set_tip", function() return Tip(18204) end },
+    { "set_top", function() ns.Show("top"); ns.P().phase = "raid"; ns.ShowSlot("mh"); return Go("gear") end },
+    { "set_top_trinket", function() ns.ShowSlot("trinket"); return Go("gear") end },
+    { "set_guest", function() ns.Show("bis"); ns.LookAt("PALADIN", "PALADIN_ret"); return ns.window end },
+    { "set_none", function() ns.LookAt("SHAMAN", "SHAMAN_resto"); return ns.window end },
+    { "set_guest_top", function() ns.Show("top"); ns.LookAt("WARRIOR", "WARRIOR_fury"); ns.ShowSlot("mh"); ns.LookAt("WARRIOR", "WARRIOR_fury"); return ns.window end },
+    { "mage_gear", function() ns.LookAt(nil); ns.Char().goals, ns.Char().aim = {}, "top"; ns.P().phase = "pre"; CLASS = "MAGE"; WORN = { 16686, 0, 16689, 0, 16688, 16683, 0, 0, 16687, 16682, 0, 0, 0, 0, 873, 0, 0 }; TALENTS = ns.BUILD.MAGE_frost.talents
         Fire("PLAYER_EQUIPMENT_CHANGED", 16); Advance(2); ns.Changed(); Advance(0.1); ns.ShowSlot("mh"); return Go("gear") end },
     { "mage_dungeons", function() ns.ShowDungeon("scholo"); return Go("dungeons") end },
     { "mage_weights", function() return Go("weights") end },

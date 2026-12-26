@@ -1,6 +1,6 @@
--- FreeBiS - the player's own list: a set of gear made on WoWSims Forever, read from the site's Export > Link or Export > JSON.
--- It is kept beside the picks and the weights, one list for each spec, and touches neither. While it is shown, it is the
--- target everywhere: Gear, Dungeons, tooltips, marks and loot.
+-- FreeBiS - what the player aims for: the top 3 of each slot, the Pre-raid BiS or Raid BiS set that WoWSims Forever gives
+-- for the spec, or a list of their own made on the site (Export > Link or Export > JSON). A set or a list is the target
+-- everywhere: Gear, Dungeons, tooltips, marks and loot. The picks and the weights are touched by none of them.
 
 local ADDON, ns = ...
 local floor, char = math.floor, string.char
@@ -272,8 +272,56 @@ end
 -- ------------------------------------------------------------ the list of a spec
 local PLACE = { "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger", "finger", "trinket", "trinket", "mh", "oh", "ranged" }
 local undo = {}
--- the list in use for a build, nil when it has none or shows the ranking
-function ns.Goal(b) local g = b and ns.Char().goals[b.key]; return g and g.on and g or nil end
+-- a set of the site for a build ("pre" or "bis"), in the shape of a list; nil when the site has none
+local presets = {}
+function ns.Preset(b, which)
+    local key = b.key .. which
+    if presets[key] == nil then
+        local text, g = ns.SETS[b.key] and ns.SETS[b.key][which], false
+        if text then
+            g = { slots = {}, n = 0, preset = which, rough = ns.SETS[b.key].rough == which }
+            local i = 0
+            for x in (text .. ","):gmatch("([^,]*),") do
+                i = i + 1
+                local id, enchant, suffix = x:match("^(%d+):?(%d*):?(%d*)$")
+                if id then
+                    local link = "item:" .. id
+                    if suffix ~= "" then link = ("item:%s:%s:::::%s"):format(id, enchant, suffix) elseif enchant ~= "" then link = "item:" .. id .. ":" .. enchant end
+                    g.slots[PLACE[i]] = g.slots[PLACE[i]] or {}
+                    table.insert(g.slots[PLACE[i]], link); g.n = g.n + 1
+                end
+            end
+        end
+        presets[key] = g
+    end
+    return presets[key] or nil
+end
+-- item number -> { pre =, bis = }: every item of the two sets of a build
+local inSets = {}
+function ns.SetItems(b)
+    local t = inSets[b.key]
+    if not t then
+        t = {}
+        for _, which in ipairs({ "pre", "bis" }) do
+            local g = ns.Preset(b, which)
+            for _, links in pairs(g and g.slots or {}) do
+                for _, link in ipairs(links) do local id = ns.ItemID(link); t[id] = t[id] or {}; t[id][which] = true end
+            end
+        end
+        inSets[b.key] = t
+    end
+    return t
+end
+function ns.InSets(b, id) return ns.SetItems(b)[id] end
+-- the set or the list aimed for in a build, nil when that is the top 3, or when there is none for this spec
+function ns.Goal(b)
+    local aim = b and ns.Char().aim
+    if not aim or aim == "top" then return nil end
+    if aim == "list" then return ns.Char().goals[b.key] end
+    return ns.Preset(b, aim)
+end
+ns.AIMS = { { "top", "Top 3" }, { "pre", "Pre-raid BiS" }, { "bis", "Raid BiS" }, { "list", "My list" } }
+function ns.AimName(aim) aim = aim or ns.Char().aim; if aim == "list" then return "your list" end for _, a in ipairs(ns.AIMS) do if a[1] == aim then return a[2] end end end
 function ns.HasGoal(b) return b ~= nil and ns.Char().goals[b.key] ~= nil end
 -- an item of a list. One that the item data does not know is kept too, without a value
 local strangers = {}
@@ -281,14 +329,19 @@ function ns.GoalItem(link)
     local it = ns.ItemOf(link)
     if not it then
         local id = ns.ItemID(link) or 0
-        strangers[id] = strangers[id] or { id = id, type = 0, stats = {}, flags = "", src = "", miss = { "not in the item data" }, fx = true, unknown = true }
+        strangers[id] = strangers[id] or { id = id, quality = 1, type = 0, stats = {}, flags = "", src = "", miss = { "not in the item data" }, fx = true, unknown = true }
         return strangers[id]
     end
     if it.suffix then it.link = link end
+    local enchant = tonumber(link:match("^item:%d+:(%d+)"))
+    if enchant then
+        if not it.suffix then it = setmetatable({ link = link }, { __index = it }) end
+        it.enchant = ns.ENCHANTS[enchant]
+    end
     return it
 end
-function ns.GoalItems(b, slot)
-    local g, out = ns.Goal(b), {}
+function ns.GoalItems(b, slot, set)
+    local g, out = set or ns.Goal(b), {}
     for i, link in ipairs(g and g.slots[slot] or {}) do out[i] = ns.GoalItem(link) end
     return out
 end
@@ -367,7 +420,8 @@ function ns.ImportGear(text)
     if not b then return nil, "No stat weights for your class." end
     local c = ns.Char()
     undo[b.key] = { c.goals[b.key] or false }
-    c.goals[b.key] = { on = true, slots = slots, n = n }
+    c.goals[b.key] = { slots = slots, n = n }
+    c.aim = "list"
     ns.view, ns.guest, ns.goalOpen = b.key, nil, nil
     ns.Changed()
     return b, ("%d items for %s"):format(n, b.name) .. (lost > 0 and (", %d without a value"):format(lost) or "")
@@ -389,22 +443,16 @@ function ns.UndoGoal(b)
     ns.Changed()
 end
 
--- ------------------------------------------------------------ what the window ranks: "pre", "raid", or "list"
+-- ------------------------------------------------------------ what the window shows: "top", "pre", "bis" or "list"
 function ns.Shown()
-    if ns.guest then return ns.P().phase end
-    return (ns.goalOpen or ns.Goal(ns.View())) and "list" or ns.P().phase
+    if ns.guest then return ns.guestAim end
+    return ns.goalOpen and "list" or ns.Char().aim
 end
 function ns.Show(what)
-    if what == "list" then
-        ns.guest = nil
-        local g = ns.Char().goals[(ns.View() or {}).key]
-        if g then g.on, ns.goalOpen = true, nil; ns.Changed()
-        else ns.Open("gear"); ns.goalOpen = true; ns.Changed() end
-        return
-    end
-    local g = not ns.guest and ns.Goal(ns.View())
-    if g then g.on = false end
-    ns.goalOpen = nil
-    ns.P().phase = what
+    if ns.guest and what ~= "list" then ns.guestAim = what; ns.DrawWindow(); return end
+    local c, b = ns.Char(), ns.View()
+    ns.guest, ns.goalOpen = nil, nil
+    if what == "list" and b and not c.goals[b.key] then ns.Open("gear"); ns.goalOpen = true      -- the place to paste one: the aim stays until then
+    else c.aim = what end
     ns.Changed()
 end

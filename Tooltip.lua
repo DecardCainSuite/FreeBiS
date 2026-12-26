@@ -4,7 +4,7 @@ local ADDON, ns = ...
 local C = ns.C
 
 local function Chip(b, rank) return rank and rank > 0 and ("|T%s:13:13|t"):format(ns.Badge(b, rank)) or "" end
-local function Colored(it, gain) local t = ns.GainText(it, gain); return ns.Hex(gain > ns.EPS and C.up or C.muted) .. t .. "|r" end
+local function Colored(b, it, gain) local t = ns.GainText(b, it, gain); return ns.Hex(gain > ns.EPS and C.up or C.muted) .. t .. "|r" end
 local function Icon(b) return ("|T%s:14:14:0:0:64:64:5:59:5:59|t "):format(ns.Icon(b.icon)) end
 local function Name(b) return Icon(b) .. ns.Hex(b == ns.Active() and C.ink or C.dim) .. b.name .. "|r" end
 
@@ -29,10 +29,10 @@ function ns.TooltipLines(link)
                         if not gain or g > gain then best, gain, rank = p, g, i end
                     end
                 end
-                if best then lines[#lines + 1] = { Icon(b) .. ns.Hex(ns.QualityColor(best.quality)) .. (ns.Look(best)) .. "|r", Chip(b, rank) .. "  " .. Colored(best, gain) } end
+                if best then lines[#lines + 1] = { Icon(b) .. ns.Hex(ns.QualityColor(best.quality)) .. (ns.Look(best)) .. "|r", Chip(b, rank) .. "  " .. Colored(b, best, gain) } end
             end
         end
-        if #lines == 0 then lines[1] = { ns.Hex(C.muted) .. (ns.Goal(active) and "Nothing left in your list|r" or "Nothing better in your top 3|r"), "" } end
+        if #lines == 0 then lines[1] = { ns.Hex(C.muted) .. (ns.Goal(active) and "Nothing left in " .. ns.AimName() .. "|r" or "Nothing better in your top 3|r"), "" } end
         return title, lines
     end
     local handed
@@ -42,8 +42,8 @@ function ns.TooltipLines(link)
             local n = r and r.next
             if not r then if mode ~= "UP" then lines[#lines + 1] = { Name(b), ns.Hex(C.low) .. "-|r" } end
             elseif mode ~= "UP" or r.gain > ns.EPS or n and n.gain > ns.EPS then
-                local right = Chip(b, n and n.rank > 0 and n.rank or r.rank) .. "  " .. Colored(it, r.gain)
-                if n then handed = n; right = right .. "    " .. Colored(n.it, n.gain) end
+                local right = Chip(b, n and n.rank > 0 and n.rank or r.rank) .. "  " .. Colored(b, it, r.gain)
+                if n then handed = n; right = right .. "    " .. Colored(b, n.it, n.gain) end
                 lines[#lines + 1] = { Name(b), right }
             end
         end
@@ -52,7 +52,18 @@ function ns.TooltipLines(link)
     if handed then
         table.insert(lines, 1, { " ", ns.Hex(C.muted) .. "Now|r    " .. ns.Hex(ns.QualityColor(handed.it.quality)) .. handed.set .. "|r" })
     end
-    return title, lines, #it.miss > 0 and "Not counted: " .. table.concat(it.miss, ", ") or nil
+    -- the sets of the site that ask for it, and what no build could count
+    local sets, left = {}, it.miss
+    for _, b in ipairs(ns.Builds()) do
+        if mode ~= "ONE" or b == active then
+            local w = ns.InSets(b, it.id)
+            if w then sets[#sets + 1] = Icon(b) .. (w.pre and w.bis and "both" or w.pre and "Pre-raid" or "Raid") end
+            local out = ns.LeftOut(b, it)
+            if #out < #left then left = out end
+        end
+    end
+    if #sets > 0 then lines[#lines + 1] = { ns.Hex(C.muted) .. "WoWSims BiS|r", ns.Hex(C.dim) .. table.concat(sets, "  ") .. "|r" } end
+    return title, lines, #left > 0 and "Not counted: " .. table.concat(left, ", ") or nil
 end
 
 local function OnItem(tip)

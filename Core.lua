@@ -72,13 +72,18 @@ function ns.Store()
     db.chars, db.profiles = db.chars or {}, db.profiles or {}
     return db
 end
--- What belongs to this character: the gear last worn in each spec, the picks, the lists made on WoWSims, its own weights, the items marked as owned.
+-- What belongs to this character: the gear last worn in each spec, the picks, the lists made on WoWSims, its own weights,
+-- the items marked as owned, and what it aims for ("top", "pre", "bis" or "list").
 function ns.Char()
     local db = ns.Store()
     local key = ns.Call(UnitGUID, "player") or "?"
     local c = db.chars[key]
     if not c then c = {}; db.chars[key] = c end
     for _, k in ipairs({ "gear", "picks", "goals", "weights", "owned" }) do c[k] = c[k] or {} end
+    if not c.aim then                                    -- up to 0.4.0 each list said whether it was in use
+        c.aim = "top"
+        for _, g in pairs(c.goals) do if g.on then c.aim = "list" end end
+    end
     return c
 end
 function ns.P()

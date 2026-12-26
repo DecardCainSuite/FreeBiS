@@ -15,7 +15,7 @@ local function Mark(btn, file, alpha)
     t:SetTexture(ns.MEDIA .. file); t:SetAlpha(alpha or 1); t:Show()
 end
 
--- what to show for an item in the bags: "rank1".."rank3" for the spec played ("goal": in the player's own list), "up" for a gain (faded: for another spec only)
+-- what to show for an item in the bags: "rank1".."rank3" for the spec played ("goal": in the set aimed for), "up" for a gain (faded: for another spec only)
 local cache = {}
 function ns.MarkOf(link)
     local id = ns.ItemID(link)
@@ -26,7 +26,7 @@ function ns.MarkOf(link)
     local it, active = ns.ItemOf(link), ns.Active()
     if it and active and not ns.IsWorn(active, id) and ns.Wearable(it) then
         local best = ns.BestRead(active, it)
-        if best and best.rank > 0 and (best.gain > ns.EPS or best.it.fx or ns.Goal(active)) then file = ns.Goal(active) and "goal" or "rank" .. best.rank
+        if best and best.rank > 0 and (best.gain > ns.EPS or ns.Unscored(active, best.it) or ns.Goal(active)) then file = ns.Goal(active) and "goal" or "rank" .. best.rank
         elseif best and best.gain > ns.EPS then file = "up"
         else
             for _, b in ipairs(ns.Builds()) do

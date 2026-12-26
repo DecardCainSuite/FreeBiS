@@ -37,9 +37,9 @@ local function Strip(parent)
             c.rank:SetShown(best ~= nil and best.rank > 0)
             if best and best.rank > 0 then c.rank:SetTexture(ns.Badge(b, best.rank)) end
             local good = best and best.gain > ns.EPS
-            c.gain:SetText(best and ns.GainText(best.it, best.gain) or "-")
+            c.gain:SetText(best and ns.GainText(b, best.it, best.gain) or "-")
             ns.Paint(c.gain, good and C.up or C.muted)
-            c.icon:SetAlpha((good or best and best.it.fx) and 1 or 0.45)
+            c.icon:SetAlpha((good or best and ns.Unscored(b, best.it)) and 1 or 0.45)
         end
         for i = #list + 1, #self.cells do self.cells[i]:Hide() end
         self:Show()

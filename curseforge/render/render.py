@@ -190,7 +190,8 @@ def paint(img, it, fx, fy):
         layer = Image.new("RGBA", size, c[:3] + (0,))
         layer.putalpha(big.resize(size, Image.BOX).point(lambda v: v * c[3] // 255))
         if bx[0] < 0 or bx[1] < 0:
-            layer = layer.crop((max(0, -bx[0]), max(0, -bx[1]), layer.width, layer.height)); bx = [max(0, v) for v in bx]
+            if -bx[0] >= layer.width or -bx[1] >= layer.height: return      # scrolled out of the picture
+        layer = layer.crop((max(0, -bx[0]), max(0, -bx[1]), layer.width, layer.height)); bx = [max(0, v) for v in bx]
         if bx[0] < img.width and bx[1] < img.height:
             img.alpha_composite(layer, tuple(bx))
         return
@@ -243,6 +244,8 @@ def paint(img, it, fx, fy):
         img.paste(lit)
         return
     if bx[0] < 0 or bx[1] < 0:
+        if -bx[0] >= layer.width or -bx[1] >= layer.height:      # scrolled out of the picture
+            return
         layer = layer.crop((max(0, -bx[0]), max(0, -bx[1]), layer.width, layer.height))
         bx = [max(0, bx[0]), max(0, bx[1])]
     if bx[0] < img.width and bx[1] < img.height:

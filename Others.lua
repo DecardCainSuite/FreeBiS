@@ -28,7 +28,8 @@ function ns.RankLines(link)
     end
     if more > 0 then notes[1] = "and " .. more .. " more in the top " .. TOP end
     if #rows == 0 then rows[1] = all[1]; rough = all[1].b.trust == "low"; notes[1] = "In no top " .. TOP .. ". Its best rank is above" end
-    if #it.miss > 0 then notes[#notes + 1] = "Not counted: " .. table.concat(it.miss, ", ") .. ". It may deserve better" end
+    local left = ns.LeftOut(rows[1].b, it)
+    if #left > 0 then notes[#notes + 1] = "Not counted: " .. table.concat(left, ", ") .. ". It may deserve better" end
     local up, best = ns.HANDIN[it.id], nil
     for i = 2, up and #up or 0 do local x = ns.Standing(ns.Item(up[i])); if x and (not best or x[1].rank < best.rank) then best = x[1] end end
     if best then notes[#notes + 1] = ("Handed in for %s: #%d, %s"):format(up[1], best.rank, best.b.name) end

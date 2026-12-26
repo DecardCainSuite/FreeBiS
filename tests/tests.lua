@@ -28,11 +28,11 @@ eq(ns.SimLink(swords), "https://www.wowsims.com/forever/rogue/dps/?i=gtr#eAEBqQB
 NoErrors("spec")
 
 -- ------------------------------------------------ gains, as in the prototype
-near(ns.Gain(swords, "head", cap), 2.3, 0.06, "Shadowcraft Cap"); near(ns.Read(swords, cap).next.gain, 5.2, 0.06, "Darkmantle Cap")
+near(ns.Gain(swords, "head", cap), 2.08, 0.06, "Shadowcraft Cap"); near(ns.Read(swords, cap).next.gain, 4.61, 0.06, "Darkmantle Cap")
 eq(ns.Picks(swords, "head")[2], 226829, "Darkmantle Cap is second"); near(ns.Gain(swords, "head", ns.Item(17715)), 0, 0.001, "the worn helmet gains nothing")
 ok(ns.Has(swords, 17715), "worn"); ok(ns.Has(swords, 16707), "in the bags"); ok(not ns.IsUpgrade(swords, "head", cap), "what you have is not to get")
 local d = ns.Dungeons(swords); local by = {}; for _, x in ipairs(d.list) do by[x.key] = x end
-eq(#by.scholo.items, 3, "Scholomance: three items"); near(by.scholo.gain, 9.4, 0.06, "and their gain")
+eq(#by.scholo.items, 3, "Scholomance: three items"); near(by.scholo.gain, 8.36, 0.06, "and their gain")
 for i = 2, #d.list do ok(#d.list[i - 1].items >= #d.list[i].items, "sorted by count") end
 for _, x in ipairs(d.list) do ok(not ns.DUNGEONS[x.key].raid, x.key .. " is no raid") end
 for _, s in ipairs(ns.SLOTS) do for _, e in ipairs(ns.Pool(swords, s.key)) do if e.id == 18404 then ok(false, "a reward for Onyxia's head is no pre-raid item") end end end
@@ -179,7 +179,11 @@ end end
 ok(not ns.Item(279260).raid, "a crafted axe is no raid drop")
 -- two-handers of the enhancement shaman with raids, Horde: the order the site shows (seen on 26/12/2026)
 do
-    local at, last = {}, 0; for i, e in ipairs(ns.Board(ns.BUILD.SHAMAN_enh, true).mh) do at[e.it.id] = i end
+    -- the site's list counts no effect: the same order is asked of the addon without what was measured
+    local fx, list, at, last = ns.FX, {}, {}, 0; ns.FX = {}
+    for _, e in ipairs(ns.Board(ns.BUILD.SHAMAN_enh, true).mh) do list[#list + 1] = { it = e.it, ep = ns.Score(ns.BUILD.SHAMAN_enh, "mh", e.it) } end
+    ns.FX = fx; table.sort(list, function(x, y) if x.ep ~= y.ep then return x.ep > y.ep end return x.it.id < y.it.id end)
+    for i, e in ipairs(list) do at[e.it.id] = i end
     for _, id in ipairs({ 278669, 278427, 278477, 272682, 278217, 280206, 272593, 278229, 228166, 279260, 18538, 278671, 280056, 19323, 278664, 272603, 287046, 278991, 18420, 280018, 1263, 250617, 12776 }) do
         ok((at[id] or 0) > last, "site order, item " .. id); last = at[id] or last
     end
@@ -270,10 +274,10 @@ do
     if FreeBiSEntrance then FreeBiSEntrance:Hide() end FreeBiSLootDemo:Hide()
     eq(ns.Total(swords), total, "worn gear unchanged"); eq(ns.Weights(swords), w, "weights unchanged")
     -- back and forth, a second import, undo, remove
-    ns.Show("pre"); Settle(); eq(table.concat(ns.Picks(swords, "head"), ","), picks, "the picks come back"); ns.Show("list"); eq(ns.Picks(swords, "head")[1], 16707, "and the list too")
+    ns.Show("top"); Settle(); eq(table.concat(ns.Picks(swords, "head"), ","), picks, "the picks come back"); ns.Show("list"); eq(ns.Picks(swords, "head")[1], 16707, "and the list too")
     ns.ImportGear(EXPORTS["rogue_dps.link.txt"]); Settle(); eq(ns.Picks(swords, "head")[1], 17715, "another list"); eq(#ns.Dungeons(swords).list, 0, "all worn: nothing left")
     ns.UndoGoal(swords); eq(ns.Picks(swords, "head")[1], 16707, "undone"); ns.DropGoal(swords); Settle(); ok(not ns.HasGoal(swords) and ns.goalOpen, "removed"); ns.UndoGoal(swords); ok(ns.Goal(swords), "back again")
-    ns.Show("raid"); eq(ns.P().phase, "raid", "with raids"); ok(not ns.Goal(swords) and ns.HasGoal(swords), "the list waits"); ns.Show("pre")
+    ns.Show("bis"); eq(ns.Char().aim, "bis", "the site's raid set"); ok(ns.Goal(swords).preset == "bis" and ns.HasGoal(swords), "the list waits"); ns.Show("top"); ok(not ns.Goal(swords), "and so does the top 3")
     -- two rings: both are worn in the end, against two different worn ones
     ns.ImportGear(set({ [11] = 18500, [12] = 13098 })); local worn, sum = ns.Worn(swords, "finger"), 0
     for _, id in ipairs({ 18500, 13098 }) do sum = sum + ns.GoalGain(swords, "finger", ns.Item(id)) end
@@ -283,5 +287,51 @@ do
     ok(box, "a place to paste"); local text = EXPORTS["rogue_dps.link.txt"]; for i = 1, #text do box:GetScript("OnChar")(box, text:sub(i, i)) end
     Advance(0.5); Settle(); ok(ns.Goal(swords), "the paste is read"); eq(ns.Picks(swords, "mh")[1], 22384, "and used")
     ns.ResetPicks(swords, "head"); ns.Char().goals = {}; ns.goalOpen, ns.view = nil, nil; ns.Changed(); Settle(); NoErrors("a list from WoWSims")
+end
+-- the sets of WoWSims, for every build
+do
+    local none, both, keys = 0, 0, { "head", "neck", "shoulder", "back", "chest", "wrist", "hands", "waist", "legs", "feet", "finger", "trinket", "mh", "oh", "ranged" }
+    local function names(b, which) local o = {}; for _, k in ipairs(keys) do for _, it in ipairs(ns.GoalItems(b, k, ns.Preset(b, which))) do o[#o + 1] = NAMES[it.id][1] end end return table.concat(o, "|") end
+    eq(names(ns.BUILD.ROGUE_swords, "bis"), "Thaloruun, Crown of the Wild King|Locket of Forbidden Love|Grimstitch Spaulders|Eskhandar's Pelt|Grimstitch Chestpiece|Nightwarden Bindings|Grimstitch Gloves|Moonsplitter Cord|Grimstitch Pants|Grimstitch Boots|The Uncertain Circle|Band of Fallen Ambition|Heart of Wyrmthalak|Darkmoon Card: Maelstrom|Deathbringer|Rumination|Wraithfang Knives", "the site's Sinister Strike BiS")
+    for _, class in ipairs(ns.CLASSES) do
+        for _, b in ipairs(ns.BuildsOf(class)) do
+            CLASS = class; TALENTS = b.talents; ns.view = b.key; Fire("PLAYER_EQUIPMENT_CHANGED", 16); Advance(2); ns.Changed(); Settle()
+            local pre, bis = ns.Preset(b, "pre"), ns.Preset(b, "bis")
+            if not pre then none = none + 1 elseif bis then both = both + 1 end
+            for _, which in ipairs({ "pre", "bis" }) do
+                local g = ns.Preset(b, which)
+                ns.Show(which); Settle()
+                if g then
+                    ok(ns.Goal(b) == g, b.key .. " aims for " .. which)
+                    for _, S in ipairs(ns.SLOTS) do
+                        ok(#ns.GoalItems(b, S.key) <= #S.inv, b.key .. " too many in " .. S.key)
+                        for _, it in ipairs(ns.GoalItems(b, S.key)) do
+                            ok(not it.unknown, b.key .. " unknown " .. it.id)
+                            if not it.side then local fits = false; for _, s in ipairs(ns.SlotsOf(b, it)) do fits = fits or s == S.key end ok(fits, b.key .. " cannot wear " .. NAMES[it.id][1] .. " in " .. S.key) end
+                            if which == "pre" then ok(not it.raid, b.key .. " raid item before raids: " .. it.id) end
+                            if it.link then eq((ns.ItemOf(it.link) or {}).id, it.id, "the link of " .. it.id) end
+                        end
+                    end
+                else ok(not ns.Goal(b), b.key .. " has no " .. which) end
+                ns.Open("dungeons"); Settle(); ns.Open("gear"); Settle(); ns.LootDemo(); ns.EntranceDemo(); ns.TooltipLines("item:18204")
+                NoErrors(b.key .. " " .. which)
+            end
+        end
+    end
+    eq(none, 5, "specs without a set"); eq(both, 29, "specs with both sets")
+    -- the top 3 comes back as it was, and another class can be looked at in each view
+    CLASS = "ROGUE"; TALENTS = ns.BUILD.ROGUE_swords.talents; ns.view = nil; Fire("PLAYER_EQUIPMENT_CHANGED", 16); Advance(2); ns.Show("top"); Settle()
+    ns.LookAt("MAGE")
+    for _, what in ipairs({ "pre", "bis", "top" }) do ns.Show(what); eq(ns.Shown(), what, "guest view"); Settle() end
+    eq(ns.Char().aim, "top", "looking changes nothing"); ns.LookAt(nil); NoErrors("looking at sets")
+    -- what the simulator measured
+    local b, it = ns.BUILD.ROGUE_swords, ns.Item(17068)
+    ok(ns.Measured(b, "mh", it), "Deathbringer is measured"); ok(not ns.Unscored(b, it), "and counted"); eq(#ns.LeftOut(b, it), 0, "nothing left out")
+    local plain = 0; for k, v in pairs(it.stats) do plain = plain + v * (b.w[k] or 0) end
+    near(ns.EP(b, "mh", it), plain + it.dps * b.mh + ns.FX.ROGUE_swords[17068], 0.01, "its EP")
+    ok(not ns.Measured(ns.BUILD.SHAMAN_resto, nil, it), "healers have none")
+    -- from 0.4.0: a list in use stays in use
+    local c = ns.Char(); c.aim = nil; c.goals = { ROGUE_swords = { on = true, n = 1, slots = { head = { "item:16707" } } } }; ns.Changed(); Settle()
+    eq(ns.Char().aim, "list", "an old list stays in use"); eq(ns.Picks(b, "head")[1], 16707, "with its items"); ns.Char().goals = {}; ns.Show("top"); Settle(); NoErrors("the end")
 end
 io.write(("%d checks, %d failed\n"):format(n, bad))

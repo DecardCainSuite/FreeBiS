@@ -4,7 +4,7 @@
 
 Items, stats and sources: WoWSims Forever (MIT). Kill counts: Efficient Games (CC BY 4.0).
 """
-import json, os, sys
+import json, os, re, sys
 R = sys.argv[1]
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 db = json.load(open(os.path.join(R, "assets/database/db.json")))
@@ -106,6 +106,9 @@ def flags(i):
     if i.get("requiredProfession"): o += "f"
     return "".join(sorted(set(o)))
 g = lambda v: ("%.3f" % v).rstrip("0").rstrip(".")
+# the pictures of the tests also need the names of what the sets of the site hold
+f = os.path.join(HERE, "SetData.lua")
+IN_SETS = {int(x) for x in re.findall(r"(?<![:\d])(\d{3,6})(?=[:,\"])", open(f).read())} if os.path.exists(f) else set()
 rows, names = [], []
 for i in sorted(I.values(), key=lambda x: x["id"]):
     if not i.get("type") or i["type"] > 14: continue
@@ -122,7 +125,7 @@ for i in sorted(I.values(), key=lambda x: x["id"]):
          s.get("randPropPoints", 0) if suf else "", g(dps) if dps else "", g(i["weaponSpeed"]) if i.get("weaponSpeed") else "",
          ",".join("%d:%s" % (k, g(v)) for k, v in sorted(st.items())), "|".join(sources(i))]
     rows.append("[%d]=%s" % (i["id"], json.dumps(";".join(str(x) if x != 0 else "" for x in f), ensure_ascii=False)))
-    if i["quality"] >= 3 and i.get("reqLvl", 55) >= 45 or i["id"] in (871,):
+    if i["quality"] >= 3 and i.get("reqLvl", 55) >= 40 or i["id"] in IN_SETS:
         names.append("[%d]={%s,%s,%d}" % (i["id"], json.dumps(i["name"]), json.dumps(i.get("icon", "")), i["quality"]))
 suffix = ["[%d]={%s}" % (x["id"], ",".join("[%d]=%s" % (k, g(v)) for k, v in enumerate(x["unitStats"]["stats"]) if v)) for x in db["randomSuffixes"]]
 suffix = [x for x in suffix if not x.endswith("{}")]
