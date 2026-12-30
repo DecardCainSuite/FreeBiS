@@ -1,3 +1,7 @@
+## FreeBiS 0.5.1
+
+- **Drop-down lists in Free Hub**: clicking a line of an open list works again.
+
 ## FreeBiS 0.5.0
 
 - **Four ways to aim**: your top 3 for each slot, the **Pre-raid BiS** and **Raid BiS** sets that WoWSims Forever publishes for your spec (enchants included), or a list of your own. Dungeons, tooltips, loot and marks follow the one you choose.
