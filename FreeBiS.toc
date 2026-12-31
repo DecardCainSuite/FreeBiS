@@ -3,7 +3,7 @@
 ## Notes: Your best in slot and pre-raid top 3 for each spec, the dungeons with the most upgrades left, and the gain in EP on every item. /fbis
 ## Category: Inventory
 ## Author: DecardCain
-## Version: 0.5.1
+## Version: 0.5.2
 ## X-Curse-Project-ID: 1906098
 ## IconTexture: Interface\AddOns\FreeBiS\Media\icon
 ## OptionalDeps: FreeHub, FreeChat, FreeBags, LibSharedMedia-3.0, SharedMediaAdditionalFonts

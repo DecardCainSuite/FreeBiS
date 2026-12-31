@@ -1,7 +1,7 @@
 <p align="center"><img src="curseforge/images/FreeBiS-logo-400.png" width="120" alt="FreeBiS logo"></p>
 <h1 align="center">FreeBiS</h1>
 <p align="center">Your best items for each spec and slot, the dungeons with the most upgrades left, and the gain in EP on every item. Imports sets and weights from WoWSims.</p>
-<p align="center">version <b>0.5.1</b> · WoW Forever (1.60.1) · <code>/fbis</code></p>
+<p align="center">version <b>0.5.2</b> · WoW Forever (1.60.1) · <code>/fbis</code></p>
 
 ![FreeBiS](curseforge/images/fbis_1.png)
 

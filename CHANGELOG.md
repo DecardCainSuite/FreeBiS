@@ -1,3 +1,7 @@
+## FreeBiS 0.5.2
+
+- **New icon**: the whole Free suite has new icons, one object per addon in the same colours, easier to tell apart in the AddOns list and in Free Hub.
+
 ## FreeBiS 0.5.1
 
 - **Drop-down lists in Free Hub**: clicking a line of an open list works again.
