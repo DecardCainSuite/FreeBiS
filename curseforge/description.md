@@ -28,63 +28,61 @@ The pictures are drawn outside the game by running the addon's own code, with th
 
 # FreeBiS
 
-FreeBiS answers two questions: **what are the best items for my spec**, and **which dungeon should I run next**. Everything is ranked with EP (stat weights), and every gain is a percentage of the EP of the gear you wear.
+What is the best item for my spec, and which dungeon should I run for it?
 
-## Gear
+![Top items for the head slot](https://raw.githubusercontent.com/DecardCainSuite/FreeBiS/main/curseforge/page/gear.webp)
 
-- Your **top 3 for each slot**, for each spec of your class, with or without raids.
-- **Pre-raid BiS** and **Raid BiS**: the whole sets that WoWSims Forever publishes for your spec, with their enchants and the rank of each item by EP.
-- Click 1, 2 or 3 on any item to make your own choice. Tick what you already have.
-- Choose what counts in the top 3: raids, dungeons, quests, crafting, vendors, PvP, open world.
+Every slot has a top 3 for your spec. The percentages compare each item with what you are wearing. You can use the pre-raid and raid sets from WoWSims, or make your own picks.
 
-## Dungeons
+## Which dungeon next
 
-- Dungeons in order, by the number of upgrades left or by their total gain.
-- Each boss with its items, then what comes from quests, crafting, vendors and PvP.
-- For the dungeon set pieces you can hand in, the gain of the better piece is shown too.
+Dungeons are sorted by how many upgrades are left for you, or by how much you would gain.
 
-## Your own list from WoWSims
+![Dungeons and their upgrades](https://raw.githubusercontent.com/DecardCainSuite/FreeBiS/main/curseforge/page/dungeons.webp)
 
-- Build a set on [WoWSims Forever](https://www.wowsims.com/forever/), then **Export > Link** (or JSON) and copy it.
-- In the addon: Gear, **My list**, click the box and press Ctrl+V.
-- Its items get a small target, and dungeons, tooltips and rolls follow your list. Your top 3 and your weights stay as they are.
+When you enter one, a small window reminds you what to look for.
 
-## Where you need it
+![Upgrades left in Scholomance](https://raw.githubusercontent.com/DecardCainSuite/FreeBiS/main/curseforge/page/entrance.webp)
 
-- **Item tooltips**: the gain for each of your specs, and the item's place in your top 3.
-- **Entering a dungeon**: a small window with what is worth looking for inside.
-- **Rolling**: the gain for each spec under the item, in the game's roll windows or in those of Free Chat.
-- **Hold Alt** on any item, even one linked in chat: its rank for every class and spec. Handy when someone says "that's my BiS".
+## On every item
 
-## EP weights
+![Item tooltip with the gain for each spec](https://raw.githubusercontent.com/DecardCainSuite/FreeBiS/main/curseforge/page/tooltip.webp)
 
-- Base weights for **37 builds of all nine classes**. They work as soon as you log in.
-- For weights that fit your gear: copy the link the addon makes, let WoWSims calculate, paste the result back.
+The gain for each of your specs is in the tooltip and next to loot rolls. Hold Alt to see how the item ranks for every class, which is handy when someone says "that's my BiS".
 
-Each part can be turned off.
+## Your own list
 
-## Commands
+Build a set on [WoWSims](https://www.wowsims.com/forever/), copy the link and paste it in the addon.
 
-- `/fbis` opens the window, `/fbis options` the settings
-- `/fbis test` shows examples of the dungeon and roll windows, to place them
-- `/fbis diag` prints what the game answers, to join to a bug report
+![A list imported from WoWSims](https://raw.githubusercontent.com/DecardCainSuite/FreeBiS/main/curseforge/page/list-gear.webp)
 
-## Free Hub
+Good to know: the numbers come from stat weights (EP), so they are a guide and not a simulation of your character. Healer weights are rough, and the addon says so.
 
-FreeBiS works on its own. With **Free Hub** installed, its options and profiles open inside the hub next to the other Free addons.
+`/fbis` opens the window.
 
-## Good to know
+Credits: [WoWSims Forever](https://github.com/wowsims/forever) (MIT) for items, sets and weights, [SixtySim](https://sixtysim.com) for restoration weights, [Efficient Games](https://efficient.games) for boss kill counts ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
-- Built for WoW Forever. Reports are welcome in the comments.
-- For damage specs, procs, use effects and weapon speed are counted, as measured with the WoWSims simulator. What it does not measure, and set bonuses, is named on the item, so you can rank it by hand.
-- A set of the site and the top 3 can differ: the site builds a set as a whole, the top 3 scores one item at a time.
-- WoWSims has no set yet for Restoration shamans and druids, Holy and Discipline priests, and a few others. The addon says so.
-- Healers' weights are rough, and marked as such.
-- Green items with random stats and items without a known source are left out of the rankings. Your own list keeps them.
-- Your data stays on your computer. Nothing is sent: you copy and paste the links yourself.
+## What's new
 
-## Credits
+**0.5.1**
 
-- Items, sources, talents, base weights and simulator: [WoWSims Forever](https://github.com/wowsims/forever) (MIT licence). Simulator: <https://www.wowsims.com/forever/>
-- Base weights of the restoration shaman and druid: [SixtySim (sixtysim.com)](https://sixtysim.com)
-- Kill counts of dungeon bosses: [Efficient Games](https://efficient.games) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/))
+- Lists in the options take your clicks again inside Free Hub
+
+**0.5.0**
+
+- Pre-raid and raid sets from WoWSims, enchants included, or a list of your own
+- Procs, use effects and weapon speed count for damage specs
+- Raid items in the top 3, if you want them
+
+---
+
+Found a bug, or something missing? Tell me in the comments or on [GitHub](https://github.com/DecardCainSuite/FreeBiS/issues).
+
+Most windows on this page are drawn from the addon's own code, with sample data.
+
+
+## Support my work
+
+I make these addons on my own and they are free. If they are useful to you and you want to help, thank you!
+
+[![Ko-fi](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/kofi.png)](https://ko-fi.com/decardcain)[![PayPal](https://raw.githubusercontent.com/DecardCainSuite/FreeHub/main/curseforge/page/paypal.png)](https://paypal.me/flocautank)
